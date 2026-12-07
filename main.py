@@ -55,8 +55,11 @@ def draw_piece():
                 x = BOARD_X + (piece_x + col) * CELL_SIZE
                 y = BOARD_Y + (piece_y + row) * CELL_SIZE
 
-                pygame.draw.rect(screen, "purple",
-                                 (x, y, CELL_SIZE, CELL_SIZE))
+                rect = pygame.Rect(x, y, CELL_SIZE, CELL_SIZE)
+
+                # We need Borders
+                pygame.draw.rect(screen, "purple", rect)
+                pygame.draw.rect(screen, "black", rect, 2)
 
 # Game loop
 while running:
