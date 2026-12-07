@@ -12,6 +12,7 @@ CELL_SIZE = 30
 BOARD_X = (WIDTH - COLS * CELL_SIZE) // 2
 BOARD_Y = (HEIGHT - ROWS * CELL_SIZE) // 2
 
+# Pamat
 board = [[0 for col in range(COLS)] for row in range(ROWS)]
 
 # setup
@@ -37,7 +38,8 @@ def draw_grid():
             pygame.draw.rect(screen, (50, 50, 50),
                              (x, y, CELL_SIZE, CELL_SIZE), 1)
 
-
+# One piece
+# I need to make this into OOP later, I may or may not remember to do that
 piece = [
     [0, 1, 0],
     [1, 1, 1]
@@ -58,7 +60,9 @@ def draw_piece():
                 rect = pygame.Rect(x, y, CELL_SIZE, CELL_SIZE)
 
                 # We need Borders
+                # Fill color
                 pygame.draw.rect(screen, "purple", rect)
+                # Border color
                 pygame.draw.rect(screen, "black", rect, 2)
 
 # Game loop
@@ -78,7 +82,7 @@ while running:
             if event.key == pygame.K_DOWN:
                 piece_y += 1
 
-    screen.fill("purple ")
+    screen.fill("darkblue")
 
     
     pygame.draw.rect(screen, "black", (
