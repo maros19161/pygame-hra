@@ -1,4 +1,6 @@
 import pygame
+from tetrimino import Tetrimino
+import random
 
 # Main variables
 WIDTH = 1280
@@ -39,25 +41,24 @@ def draw_grid():
                              (x, y, CELL_SIZE, CELL_SIZE), 1)
 
 # One piece
-# I need to make this into OOP later, I may or may not remember to do that
-piece = [
-    [0, 1, 0],
-    [1, 1, 1]
-]
+random_tetrimino = random.randint(0, 7)
+print(random_tetrimino)
+piece = Tetrimino(random_tetrimino)
 
 piece_x = 3
 piece_y = 0
 
 def draw_piece():
-    for row in range(len(piece)):
-        for col in range(len(piece[row])):
+    for x in range(piece.vyska):
+        for y in range(piece.sirka):
+            vykresli_index = piece.otoc(x, y, piece.smer)
 
-            if piece[row][col] == 1:
+            if piece.pole[vykresli_index] == 1:
 
-                x = BOARD_X + (piece_x + col) * CELL_SIZE
-                y = BOARD_Y + (piece_y + row) * CELL_SIZE
+                vykresli_x = BOARD_X + (piece_x + x) * CELL_SIZE
+                vykresli_y = BOARD_Y + (piece_y + y) * CELL_SIZE
 
-                rect = pygame.Rect(x, y, CELL_SIZE, CELL_SIZE)
+                rect = pygame.Rect(vykresli_x, vykresli_y, CELL_SIZE, CELL_SIZE)
 
                 # We need Borders
                 # Fill color
@@ -82,9 +83,11 @@ while running:
             if event.key == pygame.K_DOWN:
                 piece_y += 1
 
+            if event.key == pygame.K_UP:
+                piece.smer += 1
     screen.fill("darkblue")
 
-    
+
     pygame.draw.rect(screen, "black", (
         BOARD_X,
         BOARD_Y,
