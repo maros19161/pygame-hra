@@ -15,7 +15,7 @@ BOARD_Y = (HEIGHT - ROWS * CELL_SIZE) // 2
 # Pamat
 board = [[0 for col in range(COLS)] for row in range(ROWS)]
 
-# setup
+# Setup
 pygame.init()
 pygame.key.set_repeat(200, 80)
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -39,11 +39,9 @@ def draw_grid():
                              (x, y, CELL_SIZE, CELL_SIZE), 1)
 
 # One piece
-# I need to make this into OOP later, I may or may not remember to do that
-piece = [
-    [0, 1, 0],
-    [1, 1, 1]
-]
+random_tetrimino = random.randint(0, 7)
+print(random_tetrimino)
+piece = Tetrimino(random_tetrimino)
 
 piece_x = 3
 piece_y = 0
