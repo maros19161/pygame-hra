@@ -1,4 +1,7 @@
 import pygame
+import random
+
+from tetrimino import Tetrimino
 
 # Main variables
 WIDTH = 1280
