@@ -6,6 +6,7 @@ class Tetrimino:
         self.pole = []
         self.vyska = 4
         self.sirka = 4
+        self.farba = self.get_color(typ)
         match typ % 7:
             case 0:
                 self.pole.extend([0, 0, 1, 0])
@@ -46,6 +47,23 @@ class Tetrimino:
                 self.pole.extend([0, 0, 0, 0])
 
 
+    def get_color(self, typ):
+        match typ % 7:
+            case 0:
+                return "cyan"
+            case 1:
+                return "orange"
+            case 2:
+                return "blue"
+            case 3:
+                return "green"
+            case 4:
+                return "red"
+            case 5:
+                return "yellow"
+            case 6:
+                return "purple"
+        
     def otoc(self, x, y, smer : int):
         match smer % 4:
             case 0:

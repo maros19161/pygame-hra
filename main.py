@@ -62,7 +62,7 @@ def draw_piece():
 
                 # We need Borders
                 # Fill color
-                pygame.draw.rect(screen, "purple", rect)
+                pygame.draw.rect(screen, piece.farba, rect)
                 # Border color
                 pygame.draw.rect(screen, "black", rect, 2)
 
@@ -94,7 +94,7 @@ while running:
         COLS * CELL_SIZE,
         ROWS * CELL_SIZE
     ))
-
+ 
     draw_grid()
     draw_piece()
 
