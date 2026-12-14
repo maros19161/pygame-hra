@@ -11,7 +11,7 @@ COLS = 10
 ROWS = 20
 CELL_SIZE = 30
 
-BOARD_X = (WIDTH - COLS * CELL_SIZE) // 2
+BOARD_X = 150
 BOARD_Y = (HEIGHT - ROWS * CELL_SIZE) // 2
 
 # Pamat
@@ -24,6 +24,35 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("TETRIMINOS")
 clock = pygame.time.Clock()
 running = True
+
+# UI tweaks below
+title_font = pygame.font.Font(None, 80)
+score_font = pygame.font.Font(None, 40)
+
+score = 0 # That's for later, I am too lazy now
+
+# Right UI feature coordinates
+UI_X = 800
+UI_Y = 60
+
+
+def draw_ui():
+
+    # Game title
+    title = title_font.render("TETRIMINOS", True, "white")
+    screen.blit(title, (UI_X, UI_Y))
+
+    panel = pygame.Rect(UI_X, UI_Y + 100, 400, 150)
+
+    pygame.draw.rect(screen, (20, 20, 50), panel, border_radius=10)
+    pygame.draw.rect(screen, "white", panel, 2, border_radius=10)
+
+    # Scoreboard text
+    label = score_font.render("SCORE", True, "white")
+    value = score_font.render(str(score), True, "cyan")
+
+    screen.blit(label, (UI_X + 20, UI_Y + 120))
+    screen.blit(value, (UI_X + 20, UI_Y + 175))
 
 # Grid
 def draw_grid():
@@ -66,6 +95,7 @@ def draw_piece():
                 # Border color
                 pygame.draw.rect(screen, "black", rect, 2)
 
+# ---------------------------------------- GAME LOOP -------------------------------------------
 # Game loop
 while running:
 
@@ -97,6 +127,10 @@ while running:
  
     draw_grid()
     draw_piece()
+
+    draw_grid()
+    draw_piece()
+    draw_ui()
 
 
     # Update
