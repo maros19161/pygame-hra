@@ -36,6 +36,31 @@ UI_X = 800
 UI_Y = 60
 
 
+
+def valid_position(px, py, smer):
+    for x in range(piece.sirka):
+        for y in range(piece.vyska):
+
+            index = piece.otoc(x, y, smer)
+
+            if piece.pole[index] == 1:
+
+                nx = px + x
+                ny = py + y
+
+                
+                if nx < 0 or nx >= COLS:
+                    return False
+
+                if ny < 0 or ny >= ROWS:
+                    return False
+
+                # Matrix
+                if board[ny][nx] != 0:
+                    return False
+
+    return True
+
 def draw_ui():
 
     # Game title
@@ -104,17 +129,23 @@ while running:
             running = False
 
         if event.type == pygame.KEYDOWN:
+
             if event.key == pygame.K_LEFT:
-                piece_x -= 1
+                if valid_position(piece_x - 1, piece_y, piece.smer):
+                    piece_x -= 1
 
             if event.key == pygame.K_RIGHT:
-                piece_x += 1
+                if valid_position(piece_x + 1, piece_y, piece.smer):
+                    piece_x += 1
 
             if event.key == pygame.K_DOWN:
-                piece_y += 1
+                if valid_position(piece_x, piece_y + 1, piece.smer):
+                    piece_y += 1
 
             if event.key == pygame.K_UP:
-                piece.smer += 1
+                if valid_position(piece_x, piece_y, piece.smer + 1):
+                    piece.smer += 1
+                
     screen.fill("darkblue")
 
 
@@ -127,10 +158,7 @@ while running:
  
     draw_grid()
     draw_piece()
-
-    draw_grid()
-    draw_piece()
-    draw_ui()
+    draw_ui() 
 
 
     # Update
