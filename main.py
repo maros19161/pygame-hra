@@ -14,7 +14,7 @@ CELL_SIZE = 30
 BOARD_X = 150
 BOARD_Y = (HEIGHT - ROWS * CELL_SIZE) // 2
 
-# Pamat
+# Pamät
 board = [[0 for col in range(COLS)] for row in range(ROWS)]
 
 # setup
