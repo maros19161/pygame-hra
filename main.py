@@ -14,7 +14,7 @@ CELL_SIZE = 30
 BOARD_X = 150
 BOARD_Y = (HEIGHT - ROWS * CELL_SIZE) // 2
 
-# Pamät
+# Pamäť (0 = prázdne, inak bude uložená farba ako string, napr. "cyan")
 board = [[0 for col in range(COLS)] for row in range(ROWS)]
 
 # setup
@@ -36,46 +36,77 @@ UI_X = 800
 UI_Y = 60
 
 
-def draw_ui():
 
-    # Game title
+def valid_position(px, py, smer):
+    for x in range(piece.sirka):
+        for y in range(piece.vyska):
+            index = piece.otoc(x, y, smer)
+
+            if piece.pole[index] == 1:
+                nx = px + x
+                ny = py + y
+
+                if nx < 0 or nx >= COLS:
+                    return False
+
+                if ny < 0 or ny >= ROWS:
+                    return False
+
+                # Kontrola kolízie s už uloženými kúskami
+                if board[ny][nx] != 0:
+                    return False
+
+    return True
+
+
+def lock_piece():
+    """Uloží aktuálny kúsok a jeho farbu do boardu."""
+    for x in range(piece.sirka):
+        for y in range(piece.vyska):
+            index = piece.otoc(x, y, piece.smer)
+            if piece.pole[index] == 1:
+                nx = piece_x + x
+                ny = piece_y + y
+                if 0 <= ny < ROWS and 0 <= nx < COLS:
+                    board[ny][nx] = piece.farba
+
+
+def spawn_piece():
+    """Vytvorí nový náhodný kúsok na vrchu plochy."""
+    return Tetrimino(random.randint(0, 6)), 3, 0
+
+
+def draw_ui():
     title = title_font.render("TETRIMINOS", True, "white")
     screen.blit(title, (UI_X, UI_Y))
 
     panel = pygame.Rect(UI_X, UI_Y + 100, 400, 150)
-
     pygame.draw.rect(screen, (20, 20, 50), panel, border_radius=10)
     pygame.draw.rect(screen, "white", panel, 2, border_radius=10)
 
-    # Scoreboard text
     label = score_font.render("SCORE", True, "white")
     value = score_font.render(str(score), True, "cyan")
 
     screen.blit(label, (UI_X + 20, UI_Y + 120))
     screen.blit(value, (UI_X + 20, UI_Y + 175))
 
-# Grid
+
 def draw_grid():
     for row in range(ROWS):
         for col in range(COLS):
-
             x = BOARD_X + col * CELL_SIZE
             y = BOARD_Y + row * CELL_SIZE
 
-            if board[row][col] == 1:
-                pygame.draw.rect(screen, "cyan",
-                                 (x, y, CELL_SIZE, CELL_SIZE))
+            # Ak políčko nie je 0, je v ňom uložená farba
+            if board[row][col] != 0:
+                rect = pygame.Rect(x, y, CELL_SIZE, CELL_SIZE)
+                pygame.draw.rect(screen, board[row][col], rect)
+                pygame.draw.rect(screen, "black", rect, 2)
 
+            # Jemná mriežka
             pygame.draw.rect(screen, (50, 50, 50),
                              (x, y, CELL_SIZE, CELL_SIZE), 1)
 
-# One piece
-random_tetrimino = random.randint(0, 7)
-print(random_tetrimino)
-piece = Tetrimino(random_tetrimino)
-
-piece_x = 3
-piece_y = 0
 
 def draw_piece():
     for x in range(piece.vyska):
@@ -83,21 +114,20 @@ def draw_piece():
             vykresli_index = piece.otoc(x, y, piece.smer)
 
             if piece.pole[vykresli_index] == 1:
-
                 vykresli_x = BOARD_X + (piece_x + x) * CELL_SIZE
                 vykresli_y = BOARD_Y + (piece_y + y) * CELL_SIZE
 
                 rect = pygame.Rect(vykresli_x, vykresli_y, CELL_SIZE, CELL_SIZE)
-
-                # We need Borders
-                # Fill color
                 pygame.draw.rect(screen, piece.farba, rect)
-                # Border color
                 pygame.draw.rect(screen, "black", rect, 2)
 
+
+# Prvý kúsok
+piece, piece_x, piece_y = spawn_piece()
+
 # ---------------------------------------- GAME LOOP -------------------------------------------
-# Game loop
 while running:
+    # Pripočítame čas od posledného snímku (v milisekundách)
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -105,18 +135,29 @@ while running:
 
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_LEFT:
-                piece_x -= 1
+                if valid_position(piece_x - 1, piece_y, piece.smer):
+                    piece_x -= 1
 
             if event.key == pygame.K_RIGHT:
-                piece_x += 1
+                if valid_position(piece_x + 1, piece_y, piece.smer):
+                    piece_x += 1
 
             if event.key == pygame.K_DOWN:
-                piece_y += 1
+                if valid_position(piece_x, piece_y + 1, piece.smer):
+                    piece_y += 1
+                else:
+                    # Ak stlačíš dole a narazíš, kúsok sa hneď uzamkne
+                    lock_piece()
+                    piece, piece_x, piece_y = spawn_piece()
+                    if not valid_position(piece_x, piece_y, piece.smer):
+                        running = False  # Game Over
 
             if event.key == pygame.K_UP:
-                piece.smer += 1
-    screen.fill("darkblue")
+                if valid_position(piece_x, piece_y, piece.smer + 1):
+                    piece.smer += 1
 
+
+    screen.fill("darkblue")
 
     pygame.draw.rect(screen, "black", (
         BOARD_X,
@@ -124,17 +165,11 @@ while running:
         COLS * CELL_SIZE,
         ROWS * CELL_SIZE
     ))
- 
-    draw_grid()
-    draw_piece()
 
     draw_grid()
     draw_piece()
     draw_ui()
 
-
-    # Update
     pygame.display.flip()
-    clock.tick(FPS)
 
 pygame.quit()
